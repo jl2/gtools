@@ -89,10 +89,10 @@
 (defun qrotate (quaternion angle xyz)
   "Rotate quaternion by angle radians around the vec3 xyz."
   (declare  (optimize (speed 3) (safety 0) (debug 0) (space 0))
-            (type number angle)
+            (type real angle)
             (type vec3 xyz))
-  (let ((half (* 0.5 angle))
-        (sin-half (sin (* 0.5 angle))))
+  (let ((half (/ angle 2.0))
+        (sin-half (sin (/ angle 2.0))))
     (q* quaternion
               (vec4 (* (vx xyz) sin-half)
                     (* (vy xyz) sin-half)

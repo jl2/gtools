@@ -13,28 +13,41 @@
 ;; OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 
 (asdf:defsystem #:gtools
-  :description "Utilities for working with graphics and animation."
-  :author "Jeremiah LaRocco <jeremiah_larocco@fastmail.com>"
-  :license  "ISC"
+
+  :description
+  "Utilities for working with graphics and animation."
+
+  :author
+  "Jeremiah LaRocco <jeremiah_larocco@fastmail.com>"
+
+  :license "ISC"
+
   :version "0.0.1"
+
   :serial t
 
-  :depends-on (#:alexandria
-               #:cl-cairo2
-               #:3d-vectors
-               #:3d-matrices
-               #:cl-fftw
-               #:mpg123-ffi
-               #:lparallel
-               #:uiop
-               #+linux #:cl-cairo2-xlib
-               )
+  :depends-on
+  (
+   #:alexandria
+   #:cl-cairo2
+   #:3d-vectors
+   #:3d-matrices
+   #:cl-fftw
+   #:mpg123-ffi
+   #:lparallel
+   #:uiop
+   #+linux #:cl-cairo2-xlib
+   )
 
-  :components ((:file "package")
-               (:file "gtools")
-               (:file "quaternions")
-               (:file "mp3-file"))
+  :components
+  ((:file "package")
+   (:file "quaternions")
 
-  :in-order-to ((test-op
-                 (test-op
-                  gtools.test))))
+   (:file "file-utilities")
+   (:file "animation-utilities")
+   (:file "mp3-utilities"))
+
+  :in-order-to
+  ((test-op
+    (test-op
+     gtools.test))))
