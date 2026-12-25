@@ -14,7 +14,7 @@
            #:normalize-and-create-directories
 
            #:make-movie
-
+           #:stream-movie
            #:recursive-find-files
 
            #:make-mat4
