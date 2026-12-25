@@ -11,7 +11,8 @@
 "
   (cond
     ((eq :emacs with)
-     #+swank(when (boundp 'swank:eval-in-emacs)
+     #+swank(when (and (find-package "swank")
+                       (boundp 'swank:eval-in-emacs))
               (swank:eval-in-emacs
                `(cond
                   ((get-buffer ,(namestring filename))
