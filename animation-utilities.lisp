@@ -24,64 +24,49 @@
                                                       :defaults image-file-directory))
 
                      (mp3-file-name nil)
-                     (image-fps 12)
-                     (final-fps 30)
-                     (bit-rate (* 32 1024 1024))
+                     (image-fps 30)
+                     (final-fps image-fps)
+                     (bit-rate (* 64 1024 1024))
 
-                     (temp-file-name (make-pathname :name "soundless-temp-movie"
-                                               :type "mp4"
-                                               :defaults image-file-directory))
+                     (delete-output-if-exists t)
                      (delete-images t)
-                     (delete-temp-file t)
                      (open-with "mpv"))
   "Run ffmpeg to create a silent movie, then run it again to add an MP3 soundtrack.
 The :image-file* parameters are used to build a template string for ffmpeg.
 
 When :delete-images is t, files matching <directory>/<image-file-base>*.<image-file-type> are removed after creating the soundless MP4."
-  (when (probe-file temp-file-name)
-    (delete-file temp-file-name))
 
     ;; Why is this in two steps?
-  (let ((movie-command
-          (format nil
+  (let ((movie-command (if mp3-file-name
+              (format nil
+                      "ffmpeg -r ~d -i \"~a\" -i \"~a\" -codec copy -shortest -b:v ~d -r ~d \"~a\""
+                      image-fps
+                      (uiop:native-namestring image-file-template)
+                      (uiop:native-namestring mp3-file-name)
+                      bit-rate
+                      final-fps
+                      (uiop:native-namestring output-file-name))
+              ;; otherwise it just moves the tmp video to output-file-name
+              (format nil
                   "ffmpeg -r ~d -i \"~a\" -b ~a -q 4 -r ~d \"~a\""
                   image-fps
                   (uiop:native-namestring image-file-template)
                   bit-rate
                   final-fps
-                  (uiop:native-namestring temp-file-name)))
-
-        (audio-command
-          ;; If mp3-name has a value then the audio-command adds audio and writes the video to output-file-name
-          (if mp3-file-name
-              (format nil
-                      "ffmpeg -r ~d -i \"~a\" -i \"~a\" -codec copy -shortest -r ~d \"~a\""
-                      final-fps
-                      (uiop:native-namestring temp-file-name)
-                      (uiop:native-namestring mp3-file-name)
-                      final-fps
-                      (uiop:native-namestring output-file-name))
-              ;; otherwise it just moves the tmp video to output-file-name
-              (format nil "mv \"~a\" \"~a\""
-                      (uiop:native-namestring temp-file-name)
-                      (uiop:native-namestring output-file-name)))))
+                  (uiop:native-namestring output-file-name)))))
 
     (format t "Running: ~a~%" movie-command)
-    (uiop:run-program movie-command :output *standard-output* :error *standard-output*)
 
-    (when (probe-file output-file-name)
+    (when (and delete-output-if-exists  (probe-file output-file-name))
       (delete-file output-file-name))
 
-    (format t "Running: ~a~%" audio-command)
-    (uiop:run-program audio-command :output *standard-output* :error *standard-output*)
+    (uiop:run-program movie-command
+                      :output *standard-output*
+                      :error *standard-output*)
 
     (gt:maybe-open output-file-name :with open-with)
 
-    ;; Only remove the temp if the final output file was created
-    (when (and delete-temp-file
-               (probe-file temp-file-name)
-               (probe-file output-file-name))
-      (delete-file temp-file-name))
+
     (when delete-images
       (let* ((all-file-path (make-pathname
                              :name (format nil
@@ -96,8 +81,6 @@ When :delete-images is t, files matching <directory>/<image-file-base>*.<image-f
         (uiop:run-program rm-cmd
                           :output *standard-output*
                           :error *standard-output*)))))
-
-
 
 (defun stream-movie (output-directory
                    &key
