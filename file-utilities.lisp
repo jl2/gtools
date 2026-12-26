@@ -10,6 +10,8 @@
 :with nil doesn't open.
 "
   (cond
+    ((null (probe-file filename))
+     (error "~a does not exist!" filename))
     ((eq :emacs with)
      #+swank(when (and (find-package "swank")
                        (boundp 'swank:eval-in-emacs))
@@ -42,3 +44,7 @@
                                       (lambda (path)
                                         (recursive-find-files path pattern))
                                       (uiop/filesystem:subdirectories directory)))))
+
+;; (defun highest-file-number (pathname)
+;;   (loop :for fn :in (uiop:directory-files pathname)
+;;         :when (search (uiop)) (pathname-name)))
